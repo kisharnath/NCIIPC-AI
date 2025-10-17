@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand Impersonation Phishing Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 60px 80px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            color: #64ffda;
+            animation: fadeInDown 0.8s ease-out 0.2s both;
+        }
+
+        h3 {
+            font-size: 1.8em;
+            margin: 25px 0 15px 0;
+            color: #ffd93d;
+        }
+
+        p, li {
+            font-size: 1.3em;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            animation: fadeIn 1s ease-out 0.4s both;
+        }
+
+        .subtitle {
+            font-size: 1.5em;
+            color: #a8dadc;
+            margin-bottom: 40px;
+        }
+
+        .content-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .phase-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .metric {
+            background: rgba(100, 255, 218, 0.1);
+            border-left: 4px solid #64ffda;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .code-snippet {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            overflow-x: auto;
+            border: 1px solid #404040;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            margin: 30px 0;
+        }
+
+        .flow-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px 30px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 150px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .flow-arrow {
+            font-size: 2em;
+            color: #64ffda;
+            margin: 0 10px;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.1em;
+            z-index: 1000;
+        }
+
+        .highlight {
+            color: #ffd93d;
+            font-weight: bold;
+        }
+
+        .warning {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #64ffda;
+            font-weight: bold;
+        }
+
+        ul {
+            list-style-position: inside;
+            margin-left: 20px;
+        }
+
+        li {
+            margin-bottom: 12px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tech-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            font-size: 1.1em;
+        }
+
+        .integration-box {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(255, 159, 64, 0.1) 100%);
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>Brand Impersonation Phishing Detection</h1>
+            <p class="subtitle">Multi-Modal Detection System</p>
+            <div class="content-box">
+                <h3>Project Overview</h3>
+                <p style="margin-top: 20px;">A comprehensive system combining visual analysis, textual similarity, domain intelligence, and SSL verification to detect phishing websites impersonating legitimate brands.</p>
+            </div>
+            <div class="tech-stack">
+                <span class="tech-badge">🖼️ Computer Vision</span>
+                <span class="tech-badge">🧠 Deep Learning</span>
+                <span class="tech-badge">📊 NLP</span>
+                <span class="tech-badge">🔒 SSL Analysis</span>
+                <span class="tech-badge">🌐 Domain Intelligence</span>
+            </div>
+        </div>
+
+        <!-- Slide 2: Problem & Approach -->
+        <div class="slide">
+            <h2>Problem Statement & Approach</h2>
+            <div class="content-box">
+                <h3>The Challenge</h3>
+                <p>Phishing sites clone legitimate websites with high visual similarity, making them difficult to detect. Traditional methods focusing on single dimensions are insufficient.</p>
+            </div>
+            <div class="content-box" style="margin-top: 20px;">
+                <h3>Our Approach</h3>
+                <p>Multi-modal detection combining <span class="highlight">7 independent analysis dimensions</span>:</p>
+            </div>
+            <div class="grid-2" style="margin-top: 20px;">
+                <div class="feature-card">
+                    <h3>Visual Analysis</h3>
+                    <ul>
+                        <li>Logo similarity (ResNet embeddings)</li>
+                        <li>Perceptual hashing (pHash, aHash, dHash)</li>
+                        <li>Login form visual comparison</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>Content & Domain Analysis</h3>
+                    <ul>
+                        <li>HTML text similarity (BERT embeddings)</li>
+                        <li>OCR brand name extraction</li>
+                        <li>Domain age & registrar information</li>
+                        <li>SSL certificate validation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Integration Architecture -->
+        <div class="slide">
+            <h2>Integration Architecture</h2>
+            <div class="grid-3" style="margin-top: 40px;">
+                <div class="integration-box">
+                    <h3>🔌 Integration 1</h3>
+                    <h4 style="color: #64ffda; margin: 15px 0;">ICANN Data Pipeline</h4>
+                    <p><strong>Purpose:</strong> Domain discovery and initial validation</p>
+                    <ul style="margin-top: 15px;">
+                        <li>Fetch domain registration data from ICANN</li>
+                        <li>Identify related and similar domain names</li>
+                        <li>Trigger validation API (Integration 2)</li>
+                        <li>Route results to downstream systems</li>
+                    </ul>
+                </div>
+                <div class="integration-box">
+                    <h3>🔌 Integration 2</h3>
+                    <h4 style="color: #64ffda; margin: 15px 0;">Validation Workflow Engine</h4>
+                    <p><strong>Purpose:</strong> Core phishing detection pipeline</p>
+                    <ul style="margin-top: 15px;">
+                        <li>Execute 3-phase workflow</li>
+                        <li>Process legitimate domain and suspect URL</li>
+                        <li>Return comprehensive analysis results</li>
+                        <li>Provide classification status</li>
+                    </ul>
+                </div>
+                <div class="integration-box">
+                    <h3>🔌 Integration 3</h3>
+                    <h4 style="color: #64ffda; margin: 15px 0;">Report Generation System</h4>
+                    <p><strong>Purpose:</strong> Documentation and alerting</p>
+                    <ul style="margin-top: 15px;">
+                        <li>Generate detailed reports for flagged sites</li>
+                        <li>Store evidence artifacts</li>
+                        <li>Document analysis metrics</li>
+                        <li>Enable security team review</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: System Architecture -->
+        <div class="slide">
+            <h2>System Architecture</h2>
+            <div class="flow-diagram">
+                <div class="flow-box">
+                    <strong>Phase 1</strong><br>Precomputation
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-box">
+                    <strong>Phase 2</strong><br>Detection
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-box">
+                    <strong>Phase 3</strong><br>Decision
+                </div>
+            </div>
+            <div class="grid-3" style="margin-top: 30px;">
+                <div class="feature-card">
+                    <h3>📊 Precomputation</h3>
+                    <p>Build reference profiles for legitimate domains with pre-computed features</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🔍 Detection</h3>
+                    <p>Extract features from suspect sites and compare with legitimate profiles</p>
+                </div>
+                <div class="feature-card">
+                    <h3>⚖️ Decision</h3>
+                    <p>Apply weighted scoring to classify as Legitimate, Suspected, or Phishing</p>
+                </div>
+            </div>
+            <div class="content-box" style="margin-top: 30px;">
+                <h3>Complete Workflow</h3>
+                <p>The system processes each suspect URL through all three phases, comparing extracted features against pre-computed legitimate profiles, and outputs a weighted classification score with detailed metrics.</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: Phase 1 - Precomputation -->
+        <div class="slide">
+            <h2>Phase 1: Precomputation</h2>
+            <span class="phase-badge">Building Legitimate Profiles</span>
+            <div class="content-box">
+                <p>Create comprehensive reference profiles for legitimate websites that serve as comparison baselines during detection.</p>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <h3>Visual Features Extracted</h3>
+                    <div class="metric">
+                        <strong>1. Homepage Screenshot</strong><br>
+                        Full-page capture + perceptual hashes (pHash, aHash, dHash)
+                    </div>
+                    <div class="metric">
+                        <strong>2. Logo Extraction</strong><br>
+                        Multi-strategy approach: DOM, favicon template, saliency
+                    </div>
+                    <div class="metric">
+                        <strong>3. ResNet-50 Embeddings</strong><br>
+                        2048-dimensional feature vectors for logo
+                    </div>
+                    <div class="metric">
+                        <strong>4. Login Form Detection</strong><br>
+                        Screenshot + ResNet embeddings if form present
+                    </div>
+                </div>
+                <div>
+                    <h3>Textual Features Extracted</h3>
+                    <div class="metric">
+                        <strong>5. HTML Content</strong><br>
+                        Extract visible text using BeautifulSoup + Readability
+                    </div>
+                    <div class="metric">
+                        <strong>6. BERT Embeddings</strong><br>
+                        768-dimensional semantic vectors (bert-base-uncased)
+                    </div>
+                    <div class="metric">
+                        <strong>7. Database Storage</strong><br>
+                        PostgreSQL with all extracted features for rapid retrieval
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Phase 2 - Detection Pipeline -->
+        <div class="slide">
+            <h2>Phase 2: Detection Pipeline</h2>
+            <span class="phase-badge">Analyzing Suspect Sites</span>
+            <div class="grid-2">
+                <div class="feature-card">
+                    <h3>Feature Extraction</h3>
+                    <ol style="font-size: 1.15em;">
+                        <li>Capture homepage screenshot</li>
+                        <li>Extract and crop logo</li>
+                        <li>Compute perceptual hashes</li>
+                        <li>Generate ResNet embeddings</li>
+                        <li>Perform OCR on logo</li>
+                        <li>Extract HTML text content</li>
+                        <li>Generate BERT embeddings</li>
+                        <li>Detect and capture login forms</li>
+                        <li>Retrieve WHOIS & SSL data</li>
+                    </ol>
+                </div>
+                <div class="feature-card">
+                    <h3>Similarity Computations</h3>
+                    <ul style="font-size: 1.15em;">
+                        <li><strong>Logo:</strong> Cosine similarity of ResNet vectors</li>
+                        <li><strong>Hashes:</strong> Hamming distance (pHash, aHash, dHash)</li>
+                        <li><strong>Text:</strong> Cosine similarity of BERT vectors</li>
+                        <li><strong>OCR:</strong> Brand name matching</li>
+                        <li><strong>Forms:</strong> ResNet vector comparison</li>
+                        <li><strong>Domain:</strong> Age calculation from WHOIS</li>
+                        <li><strong>SSL:</strong> Certificate validity check</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Technical Implementation -->
+        <div class="slide">
+            <h2>Technical Implementation</h2>
+            <div class="content-box">
+                <h3>🛠️ Technology Stack</h3>
+                <div class="tech-stack">
+                    <span class="tech-badge">Python</span>
+                    <span class="tech-badge">FastAPI</span>
+                    <span class="tech-badge">PyTorch</span>
+                    <span class="tech-badge">Transformers (BERT)</span>
+                    <span class="tech-badge">OpenCV</span>
+                    <span class="tech-badge">Selenium</span>
+                    <span class="tech-badge">PostgreSQL</span>
+                    <span class="tech-badge">Tesseract OCR</span>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-top: 30px;">
+                <div class="content-box">
+                    <h3>🖼️ Visual Processing</h3>
+                    <ul>
+                        <li><strong>Screenshot:</strong> Selenium with CDP full-page capture</li>
+                        <li><strong>Logo:</strong> DOM selectors, favicon template, saliency detection</li>
+                        <li><strong>Hashing:</strong> ImageHash library (pHash, aHash, dHash)</li>
+                        <li><strong>Deep Features:</strong> ResNet-50 pretrained on ImageNet</li>
+                    </ul>
+                </div>
+                <div class="content-box">
+                    <h3>📝 Text & Domain Analysis</h3>
+                    <ul>
+                        <li><strong>Text:</strong> BeautifulSoup, Readability, BERT embeddings</li>
+                        <li><strong>OCR:</strong> Tesseract for brand extraction</li>
+                        <li><strong>Forms:</strong> Multi-selector heuristics, iframe support</li>
+                        <li><strong>Domain:</strong> python-whois, SSL certificate parsing</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Phase 3 - Decision Engine -->
+        <div class="slide">
+            <h2>Phase 3: Decision Engine</h2>
+            <span class="phase-badge">Weighted Scoring & Classification</span>
+            <div class="content-box">
+                <h3>⚖️ Weighted Scoring System</h3>
+                <div class="code-snippet">
+DEFAULT_WEIGHTS = {
+    "domain_ssl": 0.25,    # Domain age & SSL validity
+    "logo_sim": 0.25,      # Visual logo similarity (ResNet)
+    "ocr_brand": 0.15,     # Brand name in logo OCR
+    "form_visual": 0.15,   # Login form similarity
+    "html_sim": 0.20       # HTML content similarity (BERT)
+}
+
+Final Score = Σ (weight_i × metric_i)
+                </div>
+            </div>
+            <div class="grid-3" style="margin-top: 20px;">
+                <div class="feature-card">
+                    <h3 class="success">✅ Legitimate</h3>
+                    <p><strong>Score &lt; 0.75</strong></p>
+                    <p>High similarity across metrics</p>
+                    <p>Established domain with valid SSL</p>
+                </div>
+                <div class="feature-card">
+                    <h3 class="warning">⚠️ Suspected</h3>
+                    <p><strong>Parked Domain</strong></p>
+                    <p>Domain age &lt; 14 days</p>
+                    <p>Newly registered, needs monitoring</p>
+                </div>
+                <div class="feature-card">
+                    <h3 class="warning">🚨 Phishing</h3>
+                    <p><strong>Score ≥ 0.75</strong></p>
+                    <p>Low similarity metrics</p>
+                    <p>Multiple suspicious indicators</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Domain & SSL Analysis -->
+        <div class="slide">
+            <h2>Domain & SSL Intelligence</h2>
+            <div class="content-box">
+                <h3>🌐 WHOIS/RDAP Analysis</h3>
+                <div class="grid-2">
+                    <div class="metric">
+                        <strong>Registrar Information</strong><br>
+                        Name, IANA ID, registrar URL
+                    </div>
+                    <div class="metric">
+                        <strong>Registration Dates</strong><br>
+                        Creation, expiration, last update
+                    </div>
+                    <div class="metric">
+                        <strong>Domain Status</strong><br>
+                        Lock status, transfer restrictions
+                    </div>
+                    <div class="metric">
+                        <strong>Nameservers</strong><br>
+                        DNS configuration
+                    </div>
+                </div>
+            </div>
+            <div class="content-box" style="margin-top: 20px;">
+                <h3>🔒 SSL Certificate Validation</h3>
+                <div class="grid-2">
+                    <div class="metric">
+                        <strong>Certificate Details</strong><br>
+                        Issuing CA, validity period, SHA-256/SHA-1 fingerprints
+                    </div>
+                    <div class="metric">
+                        <strong>Subject Info</strong><br>
+                        Common Name, SANs, organization
+                    </div>
+                    <div class="metric">
+                        <strong>Public Key</strong><br>
+                        Algorithm (RSA/EC), key size, signature algorithm
+                    </div>
+                    <div class="metric">
+                        <strong>Extensions</strong><br>
+                        Key usage, OCSP, CRL distribution points
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: API & Results -->
+        <div class="slide">
+            <h2>FastAPI Implementation & Results</h2>
+            <div class="content-box">
+                <h3>🚀 RESTful API Endpoint</h3>
+                <div class="code-snippet">
+POST /check
+Request:
+{
+    "legit_domain": "sbi.co.in",
+    "suspect_url": "https://onlinesbi-phishing.com"
+}
+
+Response:
+{
+    "status": "Phishing",
+    "score": 0.85,
+    "metrics": {
+        "domain_ssl": 0.3,
+        "logo_sim": 0.45,
+        "ocr_brand": 0.0,
+        "form_visual": 0.6,
+        "html_sim": 0.55,
+        "hash_sim": 0.42
+    },
+    "parked": false,
+    "artifacts": {
+        "suspect_homepage": "path/to/screenshot.png",
+        "suspect_logo": "path/to/logo.png"
+    }
+}
+                </div>
+            </div>
+            <div class="content-box" style="margin-top: 30px; text-align: center;">
+                <h1 style="font-size: 2.5em; margin: 20px 0;">Thank You!</h1>
+                <p style="font-size: 1.5em; color: #64ffda;">Questions?</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-counter">
+        <span id="currentSlide">1</span> / <span id="totalSlides">10</span>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="previousSlide()">← Previous</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+            
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                previousSlide();
+            }
+        });
+
+        // Initialize
+        document.getElementById('prevBtn').disabled = true;
+    </script>
+</body>
+</html>
